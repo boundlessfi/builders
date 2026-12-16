@@ -21,11 +21,7 @@ import {
 } from 'lucide-react';
 
 import { siteConfig } from '@/lib/seo/site';
-
-/** Helper to create absolute URLs to the main Boundless app. */
-function mainAppUrl(path: string): string {
-  return `${siteConfig.parentUrl}${path}`;
-}
+import { mainAppUrl } from '@/lib/main-app';
 
 /** Boundless on GitHub, shared by the header nav, footer, and SEO schemas. */
 export const githubUrl = 'https://github.com/boundlessfi';
@@ -57,7 +53,7 @@ export const headerMenus: NavGroup[] = [
       },
       {
         label: 'Projects',
-        href: '/projects',
+        href: mainAppUrl('/projects'),
         description: 'Browse projects and creators',
         icon: Trophy,
       },
