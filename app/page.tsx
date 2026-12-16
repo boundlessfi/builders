@@ -27,6 +27,7 @@ import type { Metadata } from 'next';
 
 import { indexableRobots, sharedOpenGraph } from '@/lib/seo/metadata';
 import { siteConfig } from '@/lib/seo/site';
+import { mainAppUrl } from '@/lib/main-app';
 
 export const metadata: Metadata = {
   robots: indexableRobots,
@@ -103,7 +104,7 @@ export default async function Home() {
               <Link href='/builders'>Explore builders</Link>
             </Button>
             <Button intent='secondary' appearance='outline' size='large' asChild>
-              <Link href='/projects'>View projects</Link>
+              <Link href={mainAppUrl('/projects')}>View projects</Link>
             </Button>
           </div>
         </Section>
