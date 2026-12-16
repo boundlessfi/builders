@@ -1,0 +1,7 @@
+.searchBox input[type='search']::-webkit-search-cancel-button,
+.searchBox input[type='search']::-webkit-search-decoration,
+.searchBox input[type='search']::-webkit-search-results-button,
+.searchBox input[type='search']::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
