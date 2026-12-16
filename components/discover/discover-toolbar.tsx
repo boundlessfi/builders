@@ -7,12 +7,14 @@ import {
   MoveLeft,
   RotateCcw,
   Search,
+  XIcon,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import type { ReactNode } from 'react';
+import { useRef, type MouseEvent, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { transitions } from '@/lib/motion';
+import styles from './discover-toolbar.module.css';
 
 /**
  * Filter wiring is all or nothing. A page either owns filter state and passes
@@ -47,6 +49,7 @@ export function DiscoverToolbar({
   query,
   onQueryChange,
   placeholder = 'Search',
+  ariaLabel = placeholder,
 }: FilterProps & {
   /** Hide the dummy Newest pill on pages that do not wire sorting. */
   showSort?: boolean;
@@ -59,11 +62,22 @@ export function DiscoverToolbar({
   query: string;
   onQueryChange: (value: string) => void;
   placeholder?: string;
+  /** Accessible name for screen readers. Defaults to the placeholder. */
+  ariaLabel?: string;
 }) {
   // Pages that omit filter handlers skip the Filters button rather than
   // rendering one that does nothing. `FilterProps` guarantees the handlers
   // arrive together, so one check covers all three.
   const showFilters = onToggleFilters !== undefined;
+  const showClear = query.length > 0;
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  function handleClear(event: MouseEvent<HTMLButtonElement>): void {
+    event.preventDefault();
+    event.stopPropagation();
+    onQueryChange('');
+    inputRef.current?.focus();
+  }
 
   return (
     <div className='flex items-center gap-3'>
@@ -112,18 +126,35 @@ export function DiscoverToolbar({
       {/* `min-w-0` so the box can shrink below its content width. Without it a
           flex item refuses to shrink, and the row overflows once the sort pill
           joins it on a narrow screen. */}
-      <div className='flex min-w-0 flex-1 items-center gap-2 rounded-full border border-[#1f2a28] px-4 py-2.5'>
+      <div
+        role='search'
+        className={`${styles.searchBox} flex min-w-0 flex-1 items-center gap-2 rounded-full border border-[#1f2a28] px-4 py-2.5`}
+      >
         <Search
           className='size-4 shrink-0 text-muted-foreground'
           strokeWidth={1.75}
           aria-hidden
         />
         <input
+          ref={inputRef}
+          type='search'
+          enterKeyHint='search'
+          aria-label={ariaLabel}
           value={query}
           onChange={event => onQueryChange(event.target.value)}
           placeholder={placeholder}
           className='w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground'
         />
+        {showClear && (
+          <button
+            type='button'
+            onClick={handleClear}
+            aria-label='Clear search'
+            className='inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary-500/50'
+          >
+            <XIcon className='size-3.5' strokeWidth={1.75} aria-hidden />
+          </button>
+        )}
       </div>
 
       {showFilters && (
