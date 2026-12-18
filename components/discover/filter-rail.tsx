@@ -63,18 +63,46 @@ export interface FilterSectionConfig {
   items: FacetCount[] | string[];
 }
 
+interface SectionRow {
+  value: string;
+  name: string;
+  label: string;
+}
+
 function FilterSection({
   icon: Icon,
   title,
   defaultOpen = true,
-  children,
+  rows,
+  selected,
+  renderRows,
 }: {
   icon: FilterSectionIcon;
   title: string;
   defaultOpen?: boolean;
-  children: ReactNode;
+  rows: SectionRow[];
+  selected: string[];
+  renderRows: (rows: SectionRow[]) => ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
+  const [query, setQuery] = useState('');
+  const [showAll, setShowAll] = useState(false);
+  const isLong = rows.length > 10;
+  const searchTerm = query.trim().toLowerCase();
+  const filteredRows =
+    isLong && searchTerm
+      ? rows.filter(row => row.name.toLowerCase().includes(searchTerm))
+      : rows;
+  const visibleRows =
+    isLong && !showAll
+      ? filteredRows.filter(
+          (row, index) => index < 10 || selected.includes(row.value)
+        )
+      : filteredRows;
+  const hasHiddenRows = filteredRows.length > visibleRows.length;
+  const showToggle =
+    isLong && (hasHiddenRows || (showAll && filteredRows.length > 10));
+
   return (
     <div className='py-4 first:pt-0 last:border-b-0'>
       <button
@@ -107,7 +135,33 @@ function FilterSection({
             transition={transitions.base}
             className='overflow-hidden'
           >
-            <div className='mt-3 flex flex-col gap-3'>{children}</div>
+            <div className='mt-3 flex flex-col gap-3'>
+              {isLong ? (
+                <input
+                  type='search'
+                  aria-label={`Search ${title}`}
+                  placeholder={`Search ${title.toLowerCase()}`}
+                  value={query}
+                  onChange={event => setQuery(event.target.value)}
+                  className='h-9 rounded-md border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground'
+                />
+              ) : null}
+              {searchTerm && filteredRows.length === 0 ? (
+                <p className='text-sm text-muted-foreground'>No matches</p>
+              ) : (
+                renderRows(visibleRows)
+              )}
+              {showToggle ? (
+                <button
+                  type='button'
+                  aria-expanded={showAll}
+                  onClick={() => setShowAll(value => !value)}
+                  className='self-start text-sm text-muted-foreground underline-offset-4 hover:underline'
+                >
+                  {showAll ? 'Show less' : 'Show more'}
+                </button>
+              ) : null}
+            </div>
           </motion.div>
         ) : null}
       </AnimatePresence>
@@ -182,15 +236,17 @@ function nextExclusiveValue(current: string[], item: string): string[] {
 /** Rows a section renders, normalised so both kinds share one shape. */
 function sectionRows(
   section: FilterSectionConfig
-): { value: string; label: string }[] {
+): SectionRow[] {
   if (section.kind === 'enum') {
     return (section.items as string[]).map(item => ({
       value: item,
+      name: formatLabel(item),
       label: formatLabel(item),
     }));
   }
   return (section.items as FacetCount[]).map(item => ({
     value: item.value,
+    name: item.label ?? item.value,
     label: `${item.label ?? item.value} (${item.count})`,
   }));
 }
@@ -231,43 +287,6 @@ export function FilterRail({
     onChange({ ...value, [group]: next });
   };
 
-  const renderSection = (section: FilterSectionConfig) => {
-    const rows = sectionRows(section);
-    const selected = value[section.group] ?? [];
-
-    if (section.selection === 'single') {
-      return (
-        <RadioGroup
-          value={selected[0] ?? ''}
-          onValueChange={item => selectExclusive(section.group, item)}
-          name={`${idPrefix}-${section.group}`}
-          aria-label={section.title}
-        >
-          {rows.map(row => (
-            <RadioRow
-              key={row.value}
-              id={`${idPrefix}-${section.group}-${row.value}`}
-              value={row.value}
-              label={row.label}
-              checked={selected[0] === row.value}
-              onClear={() => selectExclusive(section.group, row.value)}
-            />
-          ))}
-        </RadioGroup>
-      );
-    }
-
-    return rows.map(row => (
-      <CheckRow
-        key={row.value}
-        id={`${idPrefix}-${section.group}-${row.value}`}
-        label={row.label}
-        checked={selected.includes(row.value)}
-        onToggle={() => toggle(section.group, row.value)}
-      />
-    ));
-  };
-
   if (isPending) {
     return (
       <div className={cn('flex flex-col gap-3 py-4', className)}>
@@ -288,16 +307,58 @@ export function FilterRail({
 
   return (
     <div className={cn('flex flex-col', className)}>
-      {sections.map(section => (
-        <FilterSection
-          key={section.group}
-          icon={section.icon}
-          title={section.title}
-          defaultOpen={section.defaultOpen}
-        >
-          {renderSection(section)}
-        </FilterSection>
-      ))}
+      {sections.map(section => {
+        const rows = sectionRows(section);
+        const selected = value[section.group] ?? [];
+
+        return (
+          <FilterSection
+            key={section.group}
+            icon={section.icon}
+            title={section.title}
+            defaultOpen={section.defaultOpen}
+            rows={rows}
+            selected={selected}
+            renderRows={visibleRows => {
+              if (section.selection === 'single') {
+                return (
+                  <RadioGroup
+                    value={selected[0] ?? ''}
+                    onValueChange={item =>
+                      selectExclusive(section.group, item)
+                    }
+                    name={`${idPrefix}-${section.group}`}
+                    aria-label={section.title}
+                  >
+                    {visibleRows.map(row => (
+                      <RadioRow
+                        key={row.value}
+                        id={`${idPrefix}-${section.group}-${row.value}`}
+                        value={row.value}
+                        label={row.label}
+                        checked={selected[0] === row.value}
+                        onClear={() =>
+                          selectExclusive(section.group, row.value)
+                        }
+                      />
+                    ))}
+                  </RadioGroup>
+                );
+              }
+
+              return visibleRows.map(row => (
+                <CheckRow
+                  key={row.value}
+                  id={`${idPrefix}-${section.group}-${row.value}`}
+                  label={row.label}
+                  checked={selected.includes(row.value)}
+                  onToggle={() => toggle(section.group, row.value)}
+                />
+              ));
+            }}
+          />
+        );
+      })}
     </div>
   );
 }
