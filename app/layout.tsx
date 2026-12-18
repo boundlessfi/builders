@@ -76,6 +76,12 @@ export default function RootLayout({
       className={`${jakarta.variable} ${bebasNeue.variable} h-full antialiased`}
     >
       <body className='flex min-h-full flex-col'>
+        <a
+          href='#main-content'
+          className='sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-60 focus:rounded-full focus:bg-primary-500 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-primary-200'
+        >
+          Skip to content
+        </a>
         <JsonLd data={organizationSchema()} />
         <JsonLd data={webSiteSchema()} />
         <Providers>{children}</Providers>

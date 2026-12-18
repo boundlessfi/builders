@@ -83,38 +83,40 @@ export default async function Home() {
     <>
       <SiteHeader />
 
-      <HeroBackground fieldHeight={640} fadeBottom>
-        <Section className='py-24 text-center lg:py-32'>
-          <div className='inline-flex items-center rounded-full border border-white/10 bg-white/5 p-1 text-body-xs text-white/70'>
-            <span className='rounded-full bg-white/10 px-3 py-1 font-medium text-white'>
-              Boundless Builders
-            </span>
-          </div>
-          <h1 className='mt-6 text-display-sm text-foreground lg:text-display-lg'>
-            Discover the builders shipping on{' '}
-            <span className='text-primary-500'>Stellar</span>
-          </h1>
-          <p className='mx-auto mt-6 max-w-2xl text-body-lg text-muted-foreground'>
-            Explore the projects and creators building across the Boundless
-            ecosystem.
-          </p>
-          <div className='mt-10 flex flex-wrap items-center justify-center gap-4'>
-            <Button asChild size='large'>
-              <Link href='/builders'>Explore builders</Link>
-            </Button>
-            <Button intent='secondary' appearance='outline' size='large' asChild>
-              <Link href='/projects'>View projects</Link>
-            </Button>
-          </div>
-        </Section>
-      </HeroBackground>
+      <main id='main-content' tabIndex={-1} className='scroll-mt-20 focus:outline-none'>
+        <HeroBackground fieldHeight={640} fadeBottom>
+          <Section className='py-24 text-center lg:py-32'>
+            <div className='inline-flex items-center rounded-full border border-white/10 bg-white/5 p-1 text-body-xs text-white/70'>
+              <span className='rounded-full bg-white/10 px-3 py-1 font-medium text-white'>
+                Boundless Builders
+              </span>
+            </div>
+            <h1 className='mt-6 text-display-sm text-foreground lg:text-display-lg'>
+              Discover the builders shipping on{' '}
+              <span className='text-primary-500'>Stellar</span>
+            </h1>
+            <p className='mx-auto mt-6 max-w-2xl text-body-lg text-muted-foreground'>
+              Explore the projects and creators building across the Boundless
+              ecosystem.
+            </p>
+            <div className='mt-10 flex flex-wrap items-center justify-center gap-4'>
+              <Button asChild size='large'>
+                <Link href='/builders'>Explore builders</Link>
+              </Button>
+              <Button intent='secondary' appearance='outline' size='large' asChild>
+                <Link href='/projects'>View projects</Link>
+              </Button>
+            </div>
+          </Section>
+        </HeroBackground>
 
-      <HydrationBoundary state={dehydrate(queryClient)}>
-        <StatsStrip />
-        <TopBuilders />
-        <FeaturedProjects />
-      </HydrationBoundary>
-      <WantToBuild />
+        <HydrationBoundary state={dehydrate(queryClient)}>
+          <StatsStrip />
+          <TopBuilders />
+          <FeaturedProjects />
+        </HydrationBoundary>
+        <WantToBuild />
+      </main>
 
       <SiteFooter />
     </>

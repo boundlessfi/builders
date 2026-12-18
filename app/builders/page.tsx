@@ -88,11 +88,13 @@ export default async function BuildersPage(props: BuildersPageProps) {
       <JsonLd data={buildersBreadcrumbs} />
 
       <SiteHeader />
-      <HydrationBoundary state={dehydrate(queryClient)}>
-        <Suspense fallback={<BuildersViewFallback />}>
-          <BuildersView />
-        </Suspense>
-      </HydrationBoundary>
+      <main id='main-content' tabIndex={-1} className='scroll-mt-20 focus:outline-none'>
+        <HydrationBoundary state={dehydrate(queryClient)}>
+          <Suspense fallback={<BuildersViewFallback />}>
+            <BuildersView />
+          </Suspense>
+        </HydrationBoundary>
+      </main>
       <SiteFooter />
     </>
   );
