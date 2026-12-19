@@ -2,7 +2,7 @@
 
 import { getCountryDataList } from "countries-list";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 
 import { BuilderCardSkeleton } from "@/components/cards/builder-card-skeleton";
 import { Activity01Icon, CodeIcon, GlobeIcon } from "@/components/icons";
@@ -91,6 +91,7 @@ export function BuildersView() {
   const [searchInput, setSearchInput] = useState(search);
   const [railOpen, setRailOpen] = useState(true);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [isNavigating, startNavigation] = useTransition();
   const [helpDialogOpen, setHelpDialogOpen] = useState(false);
   const resultsTopRef = useRef<HTMLDivElement>(null);
 
@@ -119,8 +120,10 @@ export function BuildersView() {
       const query = buildQuery(nextSearch, nextFilters, nextPage, nextSort);
       const href = query ? `/builders?${query}` : "/builders";
       // `scroll: false` so narrowing the list does not yank the page to the top.
-      if (mode === "replace") router.replace(href, { scroll: false });
-      else router.push(href, { scroll: false });
+      startNavigation(() => {
+        if (mode === "replace") router.replace(href, { scroll: false });
+        else router.push(href, { scroll: false });
+      });
     },
     [router, sort],
   );
@@ -178,7 +181,18 @@ export function BuildersView() {
     [searchParams]
   );
 
-  const { data, isError, isPending, isPlaceholderData } = useBuilders(params);
+  const { data, isError, isPending, isFetching, isPlaceholderData } = useBuilders(params);
+  const total = data?.pagination.total;
+  // Navigation can still be pending before the query key changes. Never show
+  // that old count, placeholder data, or a count being refreshed as final.
+  let resultsLabel = "Done";
+  if (isNavigating || isPending || isFetching || isPlaceholderData) {
+    resultsLabel = "Loading builders…";
+  } else if (!isError && total !== undefined) {
+    resultsLabel = total === 0
+      ? "No builders found"
+      : `Show ${total} ${total === 1 ? "builder" : "builders"}`;
+  }
   const {
     data: facets,
     isPending: facetsPending,
@@ -339,7 +353,12 @@ export function BuildersView() {
         </div>
       </div>
 
-      <FilterSheet open={sheetOpen} onOpenChange={setSheetOpen} onReset={reset}>
+      <FilterSheet
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+        onReset={reset}
+        resultsLabel={resultsLabel}
+      >
         <FilterRail
           idPrefix="sheet"
           sections={filterSections}

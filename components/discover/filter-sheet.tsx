@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 
 /**
  * Full-screen filter sheet for mobile. Opened from the toolbar's filter button;
- * fills the viewport, scrolls the rail, and keeps Reset/Done pinned. Triggered
+ * fills the viewport, scrolls the rail, and keeps Reset/results pinned. Triggered
  * only below `lg`, where the inline rail is hidden. The filter controls are
  * passed as children so the sheet and the rail always render the same source.
  */
@@ -16,11 +16,13 @@ export function FilterSheet({
   open,
   onOpenChange,
   onReset,
+  resultsLabel = 'Done',
   children,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onReset: () => void;
+  resultsLabel?: string;
   children: ReactNode;
 }) {
   return (
@@ -56,7 +58,7 @@ export function FilterSheet({
               appearance='outline'
               intent='secondary'
               shape='pill'
-              className='flex-1'
+              className='px-4'
               onClick={onReset}
             >
               Reset
@@ -64,10 +66,10 @@ export function FilterSheet({
             <Button
               intent='primary'
               shape='pill'
-              className='flex-1'
+              className='min-w-0 flex-1 whitespace-normal px-3 text-center text-sm'
               onClick={() => onOpenChange(false)}
             >
-              Done
+              {resultsLabel}
             </Button>
           </div>
         </DialogPrimitive.Content>

@@ -191,6 +191,8 @@ export type SocialKey = 'discord' | 'linkedin' | 'telegram' | 'x' | 'support';
 export interface SocialLink {
   key: SocialKey;
   label: string;
+  /** Full link name when the visible label relies on its icon. */
+  ariaLabel?: string;
   href: string;
 }
 
@@ -204,7 +206,8 @@ export const socialLinks: SocialLink[] = [
   { key: 'telegram', label: 'Telegram', href: 'https://t.me/boundlessfi' },
   {
     key: 'x',
-    label: '(formerly twitter)',
+    label: '(formerly Twitter)',
+    ariaLabel: 'X (formerly Twitter)',
     href: `https://x.com/${siteConfig.twitterHandle.replace(/^@/, '')}`,
   },
 ];
