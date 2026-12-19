@@ -57,21 +57,28 @@ than inventing it.
 ## Project structure
 
 ```
-app/                  # routes (thin components that compose features)
-  layout.tsx          # root layout: fonts + provider tree
-  page.tsx            # landing page (nav + hero + footer)
-  globals.css         # Tailwind v4 @theme tokens (identical to boundless-platform)
+app/                  # routes
+  layout.tsx          # root layout with fonts and providers
+  page.tsx            # landing page
+  globals.css         # Tailwind v4 theme tokens
 components/
-  ui/                 # shadcn primitives, themed to the design system
-  layout/             # site header, footer, logo, brand glyphs
-  marketing/          # reusable sections and backgrounds (hero gradient, etc.)
-  cards/              # project / opportunity display cards
-  icons/              # design-system icon library (Linear + Bold)
+  about/              # about page sections
+  cards/              # builder and project cards
+  discover/           # builder directory and filters
+  icons/              # Linear and Bold icons
+  landing/            # landing page sections
+  layout/             # site header, footer, and brand elements
+  marketing/          # reusable sections and backgrounds
+  seo/                # structured data
+  ui/                 # shared controls and display components
 config/               # marketing-nav (header/footer/social links)
 lib/                  # cn() and small helpers
-providers/            # theme provider tree (dark default)
+providers/            # theme and query providers
 public/               # brand assets, logos, currency, illustrations
 ```
+
+See the [component inventory](./CONTRIBUTING.md#component-inventory) for files
+you can reuse.
 
 ## Getting started
 
@@ -79,6 +86,7 @@ Requires Node `>=20.19` (Next 16). Install and run:
 
 ```bash
 npm install
+cp .env.example .env.local
 npm run dev
 ```
 
@@ -92,13 +100,14 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run build` | Production build |
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
+| `npx tsc --noEmit` | Check TypeScript |
 | `npm run test` | Run unit tests (single run) |
 | `npm run test:watch` | Run unit tests in watch mode |
 
 Before opening a PR, run the full local check:
 
 ```bash
-npm run lint && npm run test && npm run build
+npm run lint && npx tsc --noEmit && npm run test && npm run build
 ```
 
 ## Contributing
