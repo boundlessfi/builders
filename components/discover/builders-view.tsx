@@ -181,12 +181,13 @@ export function BuildersView() {
     [searchParams]
   );
 
-  const { data, isError, isPending, isFetching, isPlaceholderData } = useBuilders(params);
+  const { data, isError, isPending, isPlaceholderData } = useBuilders(params);
   const total = data?.pagination.total;
   // Navigation can still be pending before the query key changes. Never show
-  // that old count, placeholder data, or a count being refreshed as final.
+  // that old count or placeholder data as final. A background refresh of the
+  // same filters keeps its count, so the label does not flicker.
   let resultsLabel = "Done";
-  if (isNavigating || isPending || isFetching || isPlaceholderData) {
+  if (isNavigating || isPending || isPlaceholderData) {
     resultsLabel = "Loading builders…";
   } else if (!isError && total !== undefined) {
     resultsLabel = total === 0
