@@ -3,9 +3,30 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_BUILDER_SORT,
   parseBuildersQueryParams,
+  readBuilderFilters,
   readBuilderPage,
   readBuilderSort,
 } from '@/components/discover/use-builders';
+
+describe('readBuilderFilters', () => {
+  it.each(['AVAILABLE', 'OPEN_TO_WORK', 'BUSY', 'UNAVAILABLE'])(
+    'keeps the supported status %s',
+    (status) => {
+      const params = new URLSearchParams({ status });
+      expect(readBuilderFilters(params).status).toEqual([status]);
+      expect(parseBuildersQueryParams(params).status).toBe(status);
+    }
+  );
+
+  it.each(['status=foo', 'status=busy', 'status=', ''])(
+    'omits an invalid or missing status from filters and the API query (%s)',
+    (query) => {
+      const params = new URLSearchParams(query);
+      expect(readBuilderFilters(params).status).toEqual([]);
+      expect(parseBuildersQueryParams(params).status).toBeUndefined();
+    }
+  );
+});
 
 describe('readBuilderPage', () => {
   it('returns 1 when page param is missing', () => {
@@ -71,7 +92,7 @@ describe('parseBuildersQueryParams', () => {
   });
 
   it('handles search query and falls back on bad page and sort values', () => {
-    const params = new URLSearchParams('q=stellar&page=-1&sort=wrong&country=US&status=active');
+    const params = new URLSearchParams('q=stellar&page=-1&sort=wrong&country=US&status=BUSY');
     const result = parseBuildersQueryParams(params);
 
     expect(result).toEqual({
@@ -80,7 +101,7 @@ describe('parseBuildersQueryParams', () => {
       search: 'stellar',
       skills: undefined,
       country: 'US',
-      status: 'active',
+      status: 'BUSY',
       sort: 'newest',
     });
   });
