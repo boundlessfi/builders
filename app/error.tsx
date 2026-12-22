@@ -17,7 +17,7 @@ export default function Error({
   return (
     <>
       <SiteHeader />
-      <main>
+      <main id='main-content' tabIndex={-1} className='scroll-mt-20 focus:outline-none'>
         <HeroBackground fieldHeight={320} fadeBottom>
           <Section className='flex min-h-[70vh] items-center justify-center py-24 text-center'>
             <div className='mx-auto max-w-xl'>
