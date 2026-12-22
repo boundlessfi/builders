@@ -143,7 +143,7 @@ function FilterSection({
                   placeholder={`Search ${title.toLowerCase()}`}
                   value={query}
                   onChange={event => setQuery(event.target.value)}
-                  className='h-9 rounded-md border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+                  className='h-9 rounded-md border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-inset'
                 />
               ) : null}
               {searchTerm && filteredRows.length === 0 ? (
