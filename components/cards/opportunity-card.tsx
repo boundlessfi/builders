@@ -94,7 +94,7 @@ export function OpportunityCard({
       className={cn(
         'flex min-w-0 flex-col gap-5 rounded-2xl border border-[#1f2a28] bg-ink p-4',
         detailUrl &&
-          'group relative transition-[transform,border-color] duration-200 group-hover:border-[#2a3a37] motion-reduce:transition-none'
+          'group relative transition-[transform,border-color] duration-200 hover:border-[#2a3a37] motion-reduce:transition-none'
       )}
     >
       <div className='flex items-center gap-2'>
@@ -187,8 +187,6 @@ export function OpportunityCard({
       ) : null}
     </article>
   );
-
-  if (!detailUrl) return card;
 
   return card;
 }

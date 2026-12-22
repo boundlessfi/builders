@@ -190,7 +190,7 @@ export function BuilderCard({
   const articleClassName = cn(
     'flex h-full min-w-0 flex-col gap-5 rounded-2xl border border-border bg-ink p-4',
     detailUrl &&
-      'group relative transition-[transform,border-color] duration-200 group-hover:border-[#2a3a37] motion-reduce:transition-none'
+      'group relative transition-[transform,border-color] duration-200 hover:border-[#2a3a37] motion-reduce:transition-none'
   );
 
   return (
