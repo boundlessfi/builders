@@ -35,18 +35,20 @@ export default function AboutPage() {
       <JsonLd data={aboutBreadcrumbs} />
 
       <SiteHeader />
-      <AboutHero />
-      <WhyWeBuiltThis />
-      <WhatYoullFind />
-      <CtaBand
-        heading='Want to be a builder?'
-        description='Create your profile, join a team, and start shipping on Boundless. Your work belongs in the showcase.'
-        action={{
-          label: 'Get started on Boundless',
-          href: siteConfig.parentUrl,
-          external: true,
-        }}
-      />
+      <main id='main-content' tabIndex={-1} className='scroll-mt-20 focus:outline-none'>
+        <AboutHero />
+        <WhyWeBuiltThis />
+        <WhatYoullFind />
+        <CtaBand
+          heading='Want to be a builder?'
+          description='Create your profile, join a team, and start shipping on Boundless. Your work belongs in the showcase.'
+          action={{
+            label: 'Get started on Boundless',
+            href: siteConfig.parentUrl,
+            external: true,
+          }}
+        />
+      </main>
       <SiteFooter />
     </>
   );

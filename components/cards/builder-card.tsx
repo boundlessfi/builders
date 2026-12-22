@@ -8,6 +8,9 @@ import { cn } from '@/lib/utils';
 
 import type { BuilderCardStatus, BuilderCardView } from './types';
 
+const skillClassName =
+  'rounded-[12px] bg-[rgba(234,253,247,0.08)] px-2 py-0.5 text-xs font-medium text-primary-700';
+
 const STATUS_LABEL: Record<BuilderCardStatus, string> = {
   AVAILABLE: 'Available',
   OPEN_TO_WORK: 'Open to work',
@@ -60,8 +63,10 @@ function Meta({
 
 function BuilderCardBody({
   builder,
+  detailUrl,
 }: {
   builder: BuilderCardView;
+  detailUrl?: string;
 }) {
   const {
     displayName,
@@ -72,6 +77,7 @@ function BuilderCardBody({
     role,
     location,
     skills: rawSkills,
+    hiddenSkillCount = 0,
     followers,
     projects,
   } = builder;
@@ -93,7 +99,16 @@ function BuilderCardBody({
         />
         <div className='min-w-0 flex-1'>
           <h3 className='truncate text-base font-semibold text-foreground'>
-            {displayName}
+            {detailUrl ? (
+              <Link
+                href={detailUrl}
+                className='after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-primary-500/50 focus-visible:outline-none'
+              >
+                {displayName}
+              </Link>
+            ) : (
+              displayName
+            )}
           </h3>
           {username && (
             <p className='truncate text-sm text-muted-foreground'>
@@ -134,11 +149,19 @@ function BuilderCardBody({
             {skills.map((skill) => (
               <span
                 key={skill}
-                className='rounded-[12px] bg-[rgba(234,253,247,0.08)] px-2 py-0.5 text-xs font-medium text-primary-700'
+                className={skillClassName}
               >
                 {skill}
               </span>
             ))}
+            {hiddenSkillCount > 0 && (
+              <span className={skillClassName}>
+                <span aria-hidden>+{hiddenSkillCount}</span>
+                <span className='sr-only'>
+                  {hiddenSkillCount} more {hiddenSkillCount === 1 ? 'skill' : 'skills'}
+                </span>
+              </span>
+            )}
           </div>
         )}
       </div>
@@ -174,32 +197,17 @@ export function BuilderCard({
 }: {
   builder: BuilderCardView;
 }) {
-  const { displayName, detailUrl } = builder;
+  const { detailUrl } = builder;
 
   const articleClassName = cn(
     'flex h-full min-w-0 flex-col gap-5 rounded-2xl border border-border bg-ink p-4',
-    // Hover lift belongs to the link wrapper; plain cards (no profile yet) stay static.
     detailUrl &&
-      'transition-[transform,border-color] duration-200 group-hover:border-[#2a3a37] motion-reduce:transition-none'
+      'group relative transition-[transform,border-color] duration-200 hover:border-[#2a3a37] motion-reduce:transition-none'
   );
 
-  if (!detailUrl) {
-    return (
-      <article className={articleClassName}>
-        <BuilderCardBody builder={builder} />
-      </article>
-    );
-  }
-
   return (
-    <Link
-      href={detailUrl}
-      aria-label={displayName}
-      className='group block h-full min-w-0 rounded-2xl focus-visible:ring-2 focus-visible:ring-primary-500/50 focus-visible:outline-none'
-    >
-      <article className={articleClassName}>
-        <BuilderCardBody builder={builder} />
-      </article>
-    </Link>
+    <article className={articleClassName}>
+      <BuilderCardBody builder={builder} detailUrl={detailUrl} />
+    </article>
   );
 }

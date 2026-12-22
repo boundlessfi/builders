@@ -15,7 +15,7 @@ export default function NotFound() {
   return (
     <>
       <SiteHeader />
-      <main>
+      <main id='main-content' tabIndex={-1} className='scroll-mt-20 focus:outline-none'>
         <HeroBackground fieldHeight={360} fadeBottom>
           <Section className='flex min-h-[520px] items-center justify-center py-24 text-center lg:min-h-[600px]'>
             <div className='mx-auto max-w-2xl'>

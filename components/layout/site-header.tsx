@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDownIcon, MenuIcon, SearchIcon } from 'lucide-react';
+import { ChevronDownIcon, MenuIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -20,8 +20,6 @@ import { siteConfig } from '@/lib/seo/site';
 /** The main Boundless app, where builders sign up and create. Opens in a new tab. */
 const LAUNCH_APP_URL = siteConfig.parentUrl;
 
-type HeaderVariant = 'site' | 'blog';
-
 function NavDivider() {
   return <span aria-hidden className='h-6 w-px shrink-0 bg-white/10' />;
 }
@@ -39,22 +37,6 @@ function CloseGlyph() {
     >
       <path d='M6 6l12 12M18 6L6 18' />
     </svg>
-  );
-}
-
-/**
- * Search affordance for the blog header. A placeholder until blog search ships;
- * wire its handler then.
- */
-function SearchButton() {
-  return (
-    <button
-      type='button'
-      aria-label='Search'
-      className='inline-flex size-10 shrink-0 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white'
-    >
-      <SearchIcon className='size-6' />
-    </button>
   );
 }
 
@@ -199,17 +181,12 @@ function MobileMenu({ onNavigate }: { onNavigate: () => void }) {
 }
 
 /**
- * Sticky marketing header. Two variants keyed off the route: the default site
- * header carries the mega-menu plus a Launch App CTA; the blog header swaps in a
- * search affordance and a Subscribe action.
+ * Sticky marketing header with the mega-menu, Launch App CTA, and mobile menu.
  */
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const pathname = usePathname();
-  const variant: HeaderVariant = (pathname ?? '').startsWith('/blog')
-    ? 'blog'
-    : 'site';
 
   const [prevPathname, setPrevPathname] = useState(pathname);
   if (prevPathname !== pathname) {
@@ -257,57 +234,40 @@ export function SiteHeader() {
           <div className='hidden items-center gap-6 lg:flex'>
             <MegaMenu />
             <NavDivider />
-            {variant === 'blog' ? (
-              // Newsletter subscribe; wire to the newsletter when it ships.
-              <PillButton type='button'>Subscribe</PillButton>
-            ) : (
-              <PillButton asChild>
-                <a href={LAUNCH_APP_URL} target='_blank' rel='noopener noreferrer'>
-                  Launch App
-                </a>
-              </PillButton>
-            )}
+            <PillButton asChild>
+              <a href={LAUNCH_APP_URL} target='_blank' rel='noopener noreferrer'>
+                Launch App
+              </a>
+            </PillButton>
           </div>
 
           {/* Mobile actions */}
           <div className='flex items-center gap-5 lg:hidden'>
-            {variant === 'blog' ? (
-              <>
-                <SearchButton />
-                {/* Newsletter subscribe; wire to the newsletter when it ships. */}
-                <PillButton type='button'>Subscribe</PillButton>
-              </>
-            ) : (
-              <>
-                <PillButton asChild>
-                  <a
-                    href={LAUNCH_APP_URL}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                  >
-                    Launch App
-                  </a>
-                </PillButton>
-                <button
-                  ref={menuButtonRef}
-                  type='button'
-                  onClick={() => setOpen(value => !value)}
-                  className='inline-flex size-10 items-center justify-center text-white'
-                  aria-label='Toggle menu'
-                  aria-expanded={open}
-                  aria-controls='site-mobile-menu'
-                >
-                  {open ? <CloseGlyph /> : <MenuIcon className='size-6' />}
-                </button>
-              </>
-            )}
+            <PillButton asChild>
+              <a
+                href={LAUNCH_APP_URL}
+                target='_blank'
+                rel='noopener noreferrer'
+              >
+                Launch App
+              </a>
+            </PillButton>
+            <button
+              ref={menuButtonRef}
+              type='button'
+              onClick={() => setOpen(value => !value)}
+              className='inline-flex size-10 items-center justify-center text-white'
+              aria-label='Toggle menu'
+              aria-expanded={open}
+              aria-controls='site-mobile-menu'
+            >
+              {open ? <CloseGlyph /> : <MenuIcon className='size-6' />}
+            </button>
           </div>
         </div>
       </div>
 
-      {variant === 'site' && open ? (
-        <MobileMenu onNavigate={() => setOpen(false)} />
-      ) : null}
+      {open ? <MobileMenu onNavigate={() => setOpen(false)} /> : null}
     </header>
   );
 }
