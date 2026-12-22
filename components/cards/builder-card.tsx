@@ -8,6 +8,9 @@ import { cn } from '@/lib/utils';
 
 import type { BuilderCardStatus, BuilderCardView } from './types';
 
+const skillClassName =
+  'rounded-[12px] bg-[rgba(234,253,247,0.08)] px-2 py-0.5 text-xs font-medium text-primary-700';
+
 const STATUS_LABEL: Record<BuilderCardStatus, string> = {
   AVAILABLE: 'Available',
   OPEN_TO_WORK: 'Open to work',
@@ -74,6 +77,7 @@ function BuilderCardBody({
     role,
     location,
     skills: rawSkills,
+    hiddenSkillCount = 0,
     followers,
     projects,
   } = builder;
@@ -145,11 +149,19 @@ function BuilderCardBody({
             {skills.map((skill) => (
               <span
                 key={skill}
-                className='rounded-[12px] bg-[rgba(234,253,247,0.08)] px-2 py-0.5 text-xs font-medium text-primary-700'
+                className={skillClassName}
               >
                 {skill}
               </span>
             ))}
+            {hiddenSkillCount > 0 && (
+              <span className={skillClassName}>
+                <span aria-hidden>+{hiddenSkillCount}</span>
+                <span className='sr-only'>
+                  {hiddenSkillCount} more {hiddenSkillCount === 1 ? 'skill' : 'skills'}
+                </span>
+              </span>
+            )}
           </div>
         )}
       </div>
