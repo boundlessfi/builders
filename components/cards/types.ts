@@ -34,8 +34,9 @@ export interface BuilderCardView {
   role?: string;
   /** Country or city label (e.g. "Nigeria"). */
   location?: string;
-  /** Up to 3-4 skill labels. */
+  /** Skill labels visible on the card. */
   skills?: string[];
+  hiddenSkillCount?: number;
   /** Follower count when available. */
   followers?: number;
   /** Project count when available. */
