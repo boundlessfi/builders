@@ -143,7 +143,7 @@ function FilterSection({
                   placeholder={`Search ${title.toLowerCase()}`}
                   value={query}
                   onChange={event => setQuery(event.target.value)}
-                  className='h-9 rounded-md border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground'
+                  className='h-9 rounded-md border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
                 />
               ) : null}
               {searchTerm && filteredRows.length === 0 ? (
@@ -156,7 +156,7 @@ function FilterSection({
                   type='button'
                   aria-expanded={showAll}
                   onClick={() => setShowAll(value => !value)}
-                  className='self-start text-sm text-muted-foreground underline-offset-4 hover:underline'
+                  className='self-start text-sm text-muted-foreground underline-offset-4 hover:underline outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
                 >
                   {showAll ? 'Show less' : 'Show more'}
                 </button>
