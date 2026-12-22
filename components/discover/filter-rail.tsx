@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react';
 
+import { LoadError } from '@/components/ui/load-error';
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -209,6 +210,8 @@ export function FilterRail({
   idPrefix = 'rail',
   isPending = false,
   isError = false,
+  onRetry,
+  isRetrying,
   className,
 }: {
   sections: FilterSectionConfig[];
@@ -217,6 +220,8 @@ export function FilterRail({
   idPrefix?: string;
   isPending?: boolean;
   isError?: boolean;
+  onRetry: () => void;
+  isRetrying: boolean;
   className?: string;
 }) {
   const selectExclusive = (group: string, item: string) => {
@@ -268,7 +273,7 @@ export function FilterRail({
     ));
   };
 
-  if (isPending) {
+  if (isPending && !isError) {
     return (
       <div className={cn('flex flex-col gap-3 py-4', className)}>
         {Array.from({ length: 4 }, (_, index) => (
@@ -280,9 +285,12 @@ export function FilterRail({
 
   if (isError || sections.length === 0) {
     return (
-      <p className={cn('py-4 text-sm text-muted-foreground', className)}>
-        Filters could not be loaded right now.
-      </p>
+      <LoadError
+        message='Filters could not be loaded right now.'
+        onRetry={onRetry}
+        isRetrying={isRetrying}
+        className={cn('items-start py-4 text-left', className)}
+      />
     );
   }
 

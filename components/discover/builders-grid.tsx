@@ -2,6 +2,7 @@
 
 import { BuilderCard } from "@/components/cards/builder-card";
 import { BuilderCardSkeleton } from "@/components/cards/builder-card-skeleton";
+import { LoadError } from '@/components/ui/load-error';
 import { Pagination } from "@/components/ui/pagination";
 
 import { toDirectoryBuilderCard } from "./to-builder-directory-card";
@@ -14,6 +15,8 @@ export function BuildersGrid({
   isPending,
   isPlaceholderData = false,
   isError,
+  onRetry,
+  isRetrying,
   isNarrowed,
   page,
   pageSize,
@@ -26,6 +29,8 @@ export function BuildersGrid({
   isPending: boolean;
   isPlaceholderData?: boolean;
   isError: boolean;
+  onRetry: () => void;
+  isRetrying: boolean;
   /** A search or filter is applied, so an empty result is a miss, not an empty directory. */
   isNarrowed: boolean;
   page: number;
@@ -37,7 +42,7 @@ export function BuildersGrid({
   /** Called when the user clicks "How to get listed" in the empty state. */
   onHelpClick?: () => void;
 }) {
-  if (isPending) {
+  if (isPending && !isError) {
     return (
       <div className={GRID_CLASS}>
         {Array.from({ length: pageSize }, (_, index) => (
@@ -49,9 +54,12 @@ export function BuildersGrid({
 
   if (isError || !data) {
     return (
-      <p className="py-12 text-center text-body-sm text-muted-foreground">
-        Builders could not be loaded right now.
-      </p>
+      <LoadError
+        message='Builders could not be loaded right now.'
+        onRetry={onRetry}
+        isRetrying={isRetrying}
+        className='py-12'
+      />
     );
   }
 
