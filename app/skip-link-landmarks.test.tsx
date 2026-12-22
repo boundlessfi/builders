@@ -146,6 +146,6 @@ describe('Skip link and main landmarks', () => {
     const errorHtml = renderToStaticMarkup(
       <ErrorPage error={new Error('boom')} unstable_retry={() => {}} />
     );
-    assertSingleMainLandmark(errorHtml, { expectHeaderAndFooter: false });
+    assertSingleMainLandmark(errorHtml, { expectHeaderAndFooter: true });
   });
 });
