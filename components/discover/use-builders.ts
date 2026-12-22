@@ -29,26 +29,43 @@ export const BUILDER_SORT_VALUES = [
 
 export type BuilderSort = (typeof BUILDER_SORT_VALUES)[number];
 
-type SchemaSort = NonNullable<
-  NonNullable<
-    paths['/api/users/directory']['get']['parameters']['query']
-  >['sort']
+const BUILDER_STATUS_VALUES = [
+  'AVAILABLE',
+  'OPEN_TO_WORK',
+  'BUSY',
+  'UNAVAILABLE',
+] as const;
+
+type BuilderStatus = (typeof BUILDER_STATUS_VALUES)[number];
+
+type DirectoryQuery = NonNullable<
+  paths['/api/users/directory']['get']['parameters']['query']
 >;
 
-/** Compile error if `BUILDER_SORT_VALUES` and the OpenAPI enum drift apart. */
+/** Check both directions so adding or removing API values fails the build. */
+type MatchesSchema<Values, Schema> = [Values] extends [Schema]
+  ? [Schema] extends [Values]
+    ? true
+    : false
+  : false;
 type AssertExhaustive<T extends true> = T;
-// The alias is the assertion: it exists to be type checked, not to be used.
+
+// These aliases exist only for the compile-time checks.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 type _SortMatchesSchema = AssertExhaustive<
-  [SchemaSort] extends [BuilderSort]
-    ? [BuilderSort] extends [SchemaSort]
-      ? true
-      : false
-    : false
+  MatchesSchema<BuilderSort, NonNullable<DirectoryQuery['sort']>>
+>;
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+type _StatusMatchesSchema = AssertExhaustive<
+  MatchesSchema<BuilderStatus, NonNullable<DirectoryQuery['status']>>
 >;
 
 export function isBuilderSort(value: string): value is BuilderSort {
   return (BUILDER_SORT_VALUES as readonly string[]).includes(value);
+}
+
+function isBuilderStatus(value: string): value is BuilderStatus {
+  return (BUILDER_STATUS_VALUES as readonly string[]).includes(value);
 }
 
 /**
@@ -111,7 +128,7 @@ export function readBuilderFilters(params: URLSearchParams): BuilderFilterValue 
   return {
     skills: params.getAll('skills'),
     country: country ? [country] : [],
-    status: status ? [status] : [],
+    status: status && isBuilderStatus(status) ? [status] : [],
   };
 }
 

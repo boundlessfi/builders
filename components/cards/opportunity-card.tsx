@@ -94,7 +94,7 @@ export function OpportunityCard({
       className={cn(
         'flex min-w-0 flex-col gap-5 rounded-2xl border border-[#1f2a28] bg-ink p-4',
         detailUrl &&
-          'transition-[transform,border-color] duration-200 group-hover:border-[#2a3a37] motion-reduce:transition-none'
+          'group relative transition-[transform,border-color] duration-200 hover:border-[#2a3a37] motion-reduce:transition-none'
       )}
     >
       <div className='flex items-center gap-2'>
@@ -117,7 +117,16 @@ export function OpportunityCard({
       </div>
 
       <h3 className='line-clamp-2 min-h-[52px] text-base font-semibold text-foreground'>
-        {title}
+        {detailUrl ? (
+          <Link
+            href={detailUrl}
+            className='after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-primary-500/50 focus-visible:outline-none'
+          >
+            {title}
+          </Link>
+        ) : (
+          title
+        )}
       </h3>
 
       {/* Single row: short items hold their size, the mode label truncates. */}
@@ -179,15 +188,5 @@ export function OpportunityCard({
     </article>
   );
 
-  if (!detailUrl) return card;
-
-  return (
-    <Link
-      href={detailUrl}
-      aria-label={title}
-      className='group block min-w-0 rounded-2xl focus-visible:ring-2 focus-visible:ring-primary-500/50 focus-visible:outline-none'
-    >
-      {card}
-    </Link>
-  );
+  return card;
 }

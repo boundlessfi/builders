@@ -1,4 +1,4 @@
-# Boundless Builders — Design System
+# Boundless Builders Design System
 
 This document is the single source of truth for how this app should look and feel.
 It is extracted directly from the **boundless-platform** frontend (the main
@@ -21,39 +21,12 @@ need something that is not here, copy it from boundless-platform first.
 | Framework | Next.js (App Router, React Server Components) |
 | Styling | Tailwind CSS **v4** with CSS-first `@theme` tokens (no `tailwind.config.js`) |
 | Component library | **shadcn/ui**, style `new-york`, base color `neutral`, CSS variables on |
-| Icons | **lucide-react** |
+| Icons | [Boundless icons](./components/icons) and `lucide-react` |
 | Class merging | `cn()` from `@/lib/utils` (clsx + tailwind-merge) |
 | Variants | `class-variance-authority` (cva) |
 | Default theme | **dark** (the app boots in dark mode; light is a derived counterpart) |
-| Toasts | `sonner`, positioned `top-right`, `richColors` |
 
-Tailwind is configured entirely in `globals.css` via `@theme static { ... }`.
-There is no JS Tailwind config. The `components.json` for shadcn should mirror
-boundless-platform:
-
-```json
-{
-  "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "new-york",
-  "rsc": true,
-  "tsx": true,
-  "tailwind": {
-    "config": "",
-    "css": "app/globals.css",
-    "baseColor": "neutral",
-    "cssVariables": true,
-    "prefix": ""
-  },
-  "iconLibrary": "lucide",
-  "aliases": {
-    "components": "@/components",
-    "utils": "@/lib/utils",
-    "ui": "@/components/ui",
-    "lib": "@/lib",
-    "hooks": "@/hooks"
-  }
-}
-```
+See [`app/globals.css`](./app/globals.css) for the Tailwind theme.
 
 ---
 
@@ -111,13 +84,13 @@ runs `50..900` (10 steps, no 75) and backs the Tailwind utilities
 
 ### 2.4 Status scales
 
-**Success (green)** — `50 #e9f9ef` · `100 #baedcd` · `200 #99e4b5` · `300 #6bd893` · `400 #4ed17e` · `500 #22c55e` · `600 #1fb356` · `700 #188c43` · `800 #136c34` · `900 #0e5327`
+**Success (green)** uses `50 #e9f9ef` · `100 #baedcd` · `200 #99e4b5` · `300 #6bd893` · `400 #4ed17e` · `500 #22c55e` · `600 #1fb356` · `700 #188c43` · `800 #136c34` · `900 #0e5327`
 
-**Warning (amber)** — `50 #fef7e6` · `100 #fce7b0` · `200 #fadc8a` · `300 #f8cc55` · `400 #f7c234` · `500 #f5b301` · `600 #dfa301` · `700 #ae7f01` · `800 #876201` · `900 #674b00`
+**Warning (amber)** uses `50 #fef7e6` · `100 #fce7b0` · `200 #fadc8a` · `300 #f8cc55` · `400 #f7c234` · `500 #f5b301` · `600 #dfa301` · `700 #ae7f01` · `800 #876201` · `900 #674b00`
 
-**Error (red)** — `50 #ffeded` · `100 #ffc8c8` · `200 #ffadad` · `300 #ff8888` · `400 #ff7171` · `500 #ff4d4d` · `600 #e84646` · `700 #b53737` · `800 #8c2a2a` · `900 #6b2020`
+**Error (red)** uses `50 #ffeded` · `100 #ffc8c8` · `200 #ffadad` · `300 #ff8888` · `400 #ff7171` · `500 #ff4d4d` · `600 #e84646` · `700 #b53737` · `800 #8c2a2a` · `900 #6b2020`
 
-**Info (blue)** — `50 #ebf6ff` · `100 #c2e4ff` · `200 #a5d7ff` · `300 #7cc4ff` · `400 #62b9ff` · `500 #3ba7ff` · `600 #3698e8` · `700 #2a77b5` · `800 #205c8c` · `900 #19466b`
+**Info (blue)** uses `50 #ebf6ff` · `100 #c2e4ff` · `200 #a5d7ff` · `300 #7cc4ff` · `400 #62b9ff` · `500 #3ba7ff` · `600 #3698e8` · `700 #2a77b5` · `800 #205c8c` · `900 #19466b`
 
 ### 2.5 Brand aliases and accents
 
@@ -145,7 +118,7 @@ The **dark theme is canonical**. Light is a derived, usable counterpart. These
 map to Tailwind utilities like `bg-background`, `text-foreground`,
 `bg-card`, `border-border`, `ring-ring`.
 
-### 3.1 Dark (canonical — the app defaults to this)
+### 3.1 Dark (default)
 
 | Token | Hex | Figma meaning |
 | --- | --- | --- |
@@ -210,16 +183,8 @@ Sidebar tokens follow card surfaces: dark uses `sidebar #141c1c`,
 | Mono | Geist Mono | `--font-mono` | Falls back to `ui-monospace` |
 | Display (wordmarks) | **Bebas Neue** | `--font-bebas` | Condensed face for partner wordmarks, loaded via `next/font/google` weight 400 |
 
-Wire fonts in `app/layout.tsx` exactly like boundless-platform:
-
-```tsx
-import { Bebas_Neue, Plus_Jakarta_Sans } from 'next/font/google';
-
-const jakarta = Plus_Jakarta_Sans({ variable: '--font-jakarta', subsets: ['latin'] });
-const bebasNeue = Bebas_Neue({ variable: '--font-bebas', weight: '400', subsets: ['latin'] });
-
-// <html className={`${jakarta.variable} ${bebasNeue.variable} h-full antialiased`}>
-```
+[`app/layout.tsx`](./app/layout.tsx) loads Plus Jakarta Sans and Bebas Neue with
+`next/font/google` and sets their CSS variables on `<html>`.
 
 In `globals.css` the base layer sets `h1..h6 { font-family: var(--font-heading); }`
 and `button { cursor: pointer; }`.
@@ -275,16 +240,17 @@ land on exactly this width. Nav, page body, and footer all share this cap.
 
 Two reusable utilities exist in `globals.css`:
 
-- `scrollbar-hide` — hides the scrollbar entirely.
-- `custom-scrollbar` — thin 6px scrollbar, thumb `#4a4a4a`, transparent track.
+- `scrollbar-hide` hides the scrollbar.
+- `custom-scrollbar` uses a thin 6px scrollbar with a `#4a4a4a` thumb and a
+  transparent track.
 
 ---
 
 ## 6. Component patterns
 
-Build all interactive UI from the shadcn primitives in `components/ui`,
-customized to the design system via cva variants and `className`. Do not
-hand-roll a raw `<button>`, `<input>`, or `<select>` when a primitive exists.
+Start with the shared components in the
+[component inventory](./CONTRIBUTING.md#component-inventory). Use their props
+and `className` to match the design system.
 
 ### 6.1 Button (the Boundless button system)
 
@@ -308,48 +274,32 @@ Key state colors to preserve:
 - Outline/text intents use tinted borders and `/8` background washes on hover.
 
 ```tsx
-<Button>Primary large</Button>
-<Button intent="secondary" appearance="outline" size="small">Secondary</Button>
-<Button intent="destructive">Delete</Button>
-<Button appearance="text" shape="pill">Text pill</Button>
-<Button iconOnly aria-label="Add"><Plus /></Button>
-<Button loading>Saving</Button>
+import { PlusIcon } from '@/components/icons';
+import { Button } from '@/components/ui/button';
+
+export function ButtonExamples() {
+  return (
+    <>
+      <Button>Primary large</Button>
+      <Button intent='secondary' appearance='outline' size='small'>
+        Secondary
+      </Button>
+      <Button intent='destructive'>Delete</Button>
+      <Button appearance='text' shape='pill'>Text pill</Button>
+      <Button iconOnly aria-label='Add'>
+        <PlusIcon aria-hidden />
+      </Button>
+      <Button loading>Saving</Button>
+    </>
+  );
+}
 ```
 
-### 6.2 Input
+### 6.2 Cards
 
-Bordered frame with optional leading icon, control, and trailing add-on/status
-icon, a label above, and helper text below. Compose from `inputSize`
-(`small` h-9 | `large` h-11, sm:h-14), `shape` (`rounded` | `pill`), and `state`
-(`default` | `success` | `error`).
-
-- Default state: `border-neutral-600`, focus `border-primary-500` with a
-  `0 0 0 4px rgba(46,237,170,0.12)` ring glow and `bg-ink-soft`.
-- Success: green border, `CircleCheck` status icon.
-- Error: red border, `CircleX` status icon, helper text in error color.
-- Caret is `caret-primary-500`; placeholder is `text-neutral-400/70`.
-
-### 6.3 Card
-
-`bg-card text-card-foreground`, `rounded-xl`, `border`, `shadow-sm`, vertical
-`gap-6`, `py-6`, with `px-6` on header/content/footer. Subcomponents: `Card`,
-`CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`,
-`CardFooter`.
-
-### 6.4 Available primitives to port
-
-From boundless-platform `components/ui/`: `avatar`, `avatar-group`, `button`,
-`card`, `checkbox`, `command`, `country-select`, `dialog`, `dropdown-menu`,
-`entity-row`, `form`, `glow-banner`, `hover-card`, `image-cropper`, `input`,
-`label`, `option-card`, `pagination`, `popover`, `select`, `skeleton`,
-`snapshot-card`, `sonner`, `sparks-icon`, `stats-bar`, `success-dialog`, `tabs`,
-`textarea`, `token-amount`.
-
-Layout components in `components/layout/`: `app-nav`, `boundless-logo`,
-`brand-icons`, `footer-glow`, `mobile-nav-menu`, `pill-button`, `profile-menu`,
-`site-footer`, `site-header`.
-
-When you need one of these, copy it over rather than rebuilding it.
+Use [`BuilderCard`](./components/cards/builder-card.tsx) for builder profiles
+and [`OpportunityCard`](./components/cards/opportunity-card.tsx) for projects.
+Pass the data as props using the [card types](./components/cards/types.ts).
 
 ---
 
@@ -358,104 +308,29 @@ When you need one of these, copy it over rather than rebuilding it.
 A few named animations live in the theme (marketing surfaces mostly). Reuse
 these rather than inventing timings:
 
-- `animate-prize-scroll` — 18s linear vertical loop (prize ticker).
-- `animate-card-rotate` — 10s stepped rotation through four rows.
-- `animate-marquee-left` / `animate-marquee-right` — 48s horizontal marquees.
-- `animate-glow-in` — glow entrance with a spring `linear()` easing.
+- `animate-prize-scroll` runs an 18s linear vertical loop.
+- `animate-card-rotate` steps through four rows in 10s.
+- `animate-marquee-left` and `animate-marquee-right` run 48s horizontal loops.
+- `animate-glow-in` fades and shifts the glow into place with `linear()` easing.
 
-Respect `motion-reduce:` variants (the input status icon animation already does).
+Use `motion-reduce:` variants to respect reduced motion preferences.
 
 ---
 
 ## 8. Architecture and conventions
 
-The main app is **feature-first**. Even though this Builders app is display-only,
-mirror the structure so code stays consistent and portable.
+See the [project structure](./README.md#project-structure) for the main folders.
 
-```
-app/                # routes only: thin components that compose features
-  layout.tsx        # root layout, wires <Providers>, fonts
-  globals.css       # Tailwind v4 @theme tokens (copy from boundless-platform)
-features/           # one folder per domain (builders, projects, teams, ...)
-  <name>/
-    api/            # TanStack Query hooks on the typed API client
-    components/     # feature-scoped UI
-    hooks/
-    types.ts        # derived from generated schema where possible
-    index.ts        # the ONLY public surface
-components/
-  ui/               # shadcn primitives (themeable)
-  layout/           # nav, shells, footer
-lib/
-  api/              # typed REST client (generated types, do not hand-write)
-  utils.ts          # cn()
-providers/          # small client provider tree (theme, query, ...)
-```
-
-Rules to keep parity with boundless-platform:
-
-- **Import features by their `index.ts`**, never reach into internals.
-- **One typed API client** under `@/lib/api`. When the backend
-  (`boundless-nestjs`) exposes builders/projects endpoints, generate types with
-  `npm run codegen` and derive from the generated schema. Never hand-write API
-  types.
-- **Validated env**: import `env` from `@/lib/env`, never read `process.env`
-  directly.
-- **Server state** via TanStack Query. Keep UI state local or in feature hooks.
-- Since this app only **displays** builders, projects, and teams, expect mostly
-  read (`GET`) hooks and no create/upload flows. Creation lives in the main app.
+- Use the typed [API client](./lib/api/client.ts). Run `npm run codegen:snapshot`
+  to regenerate types from [`openapi.snapshot.json`](./openapi.snapshot.json).
+  Use those types for API responses.
+- Read validated public URLs from [`publicEnv`](./lib/env.ts).
+- Use TanStack Query for server state. Keep UI state in components or hooks.
+- Keep this app display-only. Creation and uploads belong in the main app.
 
 ---
 
-## 9. Code style (Prettier + house rules)
+## 9. Code style
 
-Match boundless-platform's `.prettierrc.json`:
-
-```json
-{
-  "semi": true,
-  "trailingComma": "es5",
-  "singleQuote": true,
-  "printWidth": 80,
-  "tabWidth": 2,
-  "useTabs": false,
-  "bracketSpacing": true,
-  "bracketSameLine": false,
-  "arrowParens": "avoid",
-  "endOfLine": "lf",
-  "quoteProps": "as-needed",
-  "jsxSingleQuote": true,
-  "proseWrap": "preserve",
-  "plugins": ["prettier-plugin-tailwindcss"],
-  "tailwindStylesheet": "./app/globals.css",
-  "tailwindFunctions": ["clsx", "cn", "cva"]
-}
-```
-
-- Single quotes, JSX single quotes, semicolons, 2-space indent, 80 col width.
-- `prettier-plugin-tailwindcss` sorts class names. It is aware of `clsx`, `cn`,
-  and `cva`.
-- **No em dashes** anywhere: code, comments, or copy.
-- Before finishing a change, run `typecheck`, `lint`, and `test` (and `build`
-  when touching config or Tailwind).
-
----
-
-## 10. Getting started checklist for this repo
-
-To bring the design system into this app:
-
-1. Copy `globals.css` from `boundless-platform/src/app/` into this app's
-   `app/globals.css` (it contains the full `@theme`, tokens, keyframes, and
-   utilities). Adjust the import path if your CSS lives elsewhere.
-2. Add `components.json` (section 1) and install shadcn primitives, or copy the
-   `components/ui` folder directly from boundless-platform.
-3. Install fonts in `app/layout.tsx` (Plus Jakarta Sans + Bebas Neue) and set
-   `defaultTheme='dark'` in the theme provider.
-4. Add `cn()` to `lib/utils.ts` (clsx + tailwind-merge).
-5. Copy `.prettierrc.json` and the ESLint setup for consistent formatting.
-6. Build every screen from the primitives and tokens above. When something is
-   missing, port it from boundless-platform rather than inventing it.
-
-**Golden rule:** if in doubt, open boundless-platform and copy what it does.
-This app must look like a native part of Boundless, not a cousin.
+Follow the [code style](./CONTRIBUTING.md#code-style) and aim for 80 columns.
+Run the checks in the [pull request checklist](./CONTRIBUTING.md#pull-request-checklist).
