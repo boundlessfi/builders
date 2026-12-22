@@ -8,6 +8,8 @@ import { BuilderCardSkeleton } from '@/components/cards/builder-card-skeleton';
 import { ArrowRightIcon } from '@/components/icons';
 import { Section, SectionHeading } from '@/components/marketing/section';
 import { Button } from '@/components/ui/button';
+import { LoadError } from '@/components/ui/load-error';
+import { showQueryError } from '@/lib/query-error';
 
 import {
   TOP_BUILDERS_LIMIT,
@@ -42,7 +44,9 @@ function EmptyState() {
 }
 
 export function TopBuilders() {
-  const { data, isError, isPending } = useTopBuilders();
+  const query = useTopBuilders();
+  const { data, isPending, isFetching, refetch } = query;
+  const isError = showQueryError(query);
   const builders = data?.map(toBuilderCard) ?? [];
 
   return (
@@ -54,12 +58,14 @@ export function TopBuilders() {
         titleClassName='leading-none font-semibold lg:text-5xl lg:tracking-[-1.92px]'
       />
 
-      {isPending ? (
+      {isError ? (
+        <LoadError
+          message='Top builders could not be loaded right now.'
+          onRetry={() => void refetch()}
+          isRetrying={isFetching}
+        />
+      ) : isPending ? (
         <TopBuildersSkeleton />
-      ) : isError ? (
-        <p className='text-center text-body-sm text-muted-foreground'>
-          Top builders could not be loaded right now.
-        </p>
       ) : builders.length === 0 ? (
         <EmptyState />
       ) : (

@@ -8,6 +8,7 @@ import { BuilderCardSkeleton } from "@/components/cards/builder-card-skeleton";
 import { Activity01Icon, CodeIcon, GlobeIcon } from "@/components/icons";
 import { HowToGetListedDialog } from "@/components/discover/how-to-get-listed-dialog";
 import { Section } from "@/components/marketing/section";
+import { showQueryError } from "@/lib/query-error";
 
 import {
   ActiveFilterSummary,
@@ -181,7 +182,9 @@ export function BuildersView() {
     [searchParams]
   );
 
-  const { data, isError, isPending, isPlaceholderData } = useBuilders(params);
+  const buildersQuery = useBuilders(params);
+  const { data, isPending, isPlaceholderData, isFetching, refetch } = buildersQuery;
+  const isError = showQueryError(buildersQuery);
   const total = data?.pagination.total;
   // Navigation can still be pending before the query key changes. Never show
   // that old count or placeholder data as final. A background refresh of the
@@ -194,11 +197,14 @@ export function BuildersView() {
       ? "No builders found"
       : `Show ${total} ${total === 1 ? "builder" : "builders"}`;
   }
+  const facetsQuery = useBuilderFilters();
   const {
     data: facets,
     isPending: facetsPending,
-    isError: facetsError,
-  } = useBuilderFilters();
+    isFetching: facetsFetching,
+    refetch: refetchFacets,
+  } = facetsQuery;
+  const facetsError = showQueryError(facetsQuery);
 
   const filterSections = useMemo<FilterSectionConfig[]>(() => {
     if (!facets) return [];
@@ -323,6 +329,8 @@ export function BuildersView() {
               onChange={applyFilters}
               isPending={facetsPending}
               isError={facetsError}
+              onRetry={() => void refetchFacets()}
+              isRetrying={facetsFetching}
             />
           </aside>
         ) : null}
@@ -340,6 +348,8 @@ export function BuildersView() {
             isPending={isPending}
             isPlaceholderData={isPlaceholderData}
             isError={isError}
+            onRetry={() => void refetch()}
+            isRetrying={isFetching}
             isNarrowed={hasActiveFilters(filters) || search.length > 0}
             page={page}
             pageSize={BUILDERS_PAGE_SIZE}
@@ -367,6 +377,8 @@ export function BuildersView() {
           onChange={applyFilters}
           isPending={facetsPending}
           isError={facetsError}
+          onRetry={() => void refetchFacets()}
+          isRetrying={facetsFetching}
         />
       </FilterSheet>
 

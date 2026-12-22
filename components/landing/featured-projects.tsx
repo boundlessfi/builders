@@ -8,6 +8,8 @@ import { OpportunityCard } from '@/components/cards/opportunity-card';
 import { ArrowRightIcon } from '@/components/icons';
 import { Section, SectionHeading } from '@/components/marketing/section';
 import { Button } from '@/components/ui/button';
+import { LoadError } from '@/components/ui/load-error';
+import { showQueryError } from '@/lib/query-error';
 import { mainAppUrl } from '@/lib/main-app';
 
 import {
@@ -47,7 +49,9 @@ function EmptyState() {
 }
 
 export function FeaturedProjects() {
-  const { data, isError, isPending } = useFeaturedProjects();
+  const query = useFeaturedProjects();
+  const { data, isPending, isFetching, refetch } = query;
+  const isError = showQueryError(query);
   const projects = data?.data.map(toProjectCard) ?? [];
 
   return (
@@ -63,12 +67,14 @@ export function FeaturedProjects() {
         titleClassName='leading-none font-semibold lg:text-5xl lg:tracking-[-1.92px]'
       />
 
-      {isPending ? (
+      {isError ? (
+        <LoadError
+          message='Featured projects could not be loaded right now.'
+          onRetry={() => void refetch()}
+          isRetrying={isFetching}
+        />
+      ) : isPending ? (
         <FeaturedProjectsSkeleton />
-      ) : isError ? (
-        <p className='text-center text-body-sm text-muted-foreground'>
-          Featured projects could not be loaded right now.
-        </p>
       ) : projects.length === 0 ? (
         <EmptyState />
       ) : (
