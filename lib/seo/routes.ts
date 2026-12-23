@@ -1,6 +1,8 @@
 export type RouteEntry = {
   slug: string;
   label: string;
+  /** ISO date (YYYY-MM-DD) of the last real content change. Omit for live lists. */
+  lastModified?: string;
   changeFrequency:
     | 'always'
     | 'hourly'
@@ -16,12 +18,14 @@ export const routes: RouteEntry[] = [
   {
     slug: '/',
     label: 'Home',
+    lastModified: '2026-11-24',
     changeFrequency: 'weekly',
     priority: 1,
   },
   {
     slug: '/about',
     label: 'About',
+    lastModified: '2026-10-22',
     changeFrequency: 'monthly',
     priority: 0.5,
   },

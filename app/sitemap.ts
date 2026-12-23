@@ -6,7 +6,7 @@ import { siteConfig } from '@/lib/seo/site';
 export default function sitemap(): MetadataRoute.Sitemap {
   return routes.map((route) => ({
     url: `${siteConfig.url}${route.slug}`,
-    lastModified: new Date(),
+    ...(route.lastModified ? { lastModified: route.lastModified } : {}),
     changeFrequency: route.changeFrequency,
     priority: route.priority,
   }));
