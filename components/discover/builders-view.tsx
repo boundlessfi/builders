@@ -9,6 +9,7 @@ import { Activity01Icon, CodeIcon, GlobeIcon } from "@/components/icons";
 import { HowToGetListedDialog } from "@/components/discover/how-to-get-listed-dialog";
 import { Section } from "@/components/marketing/section";
 import { showQueryError } from "@/lib/query-error";
+import { builderStatusLabel, STATUS_LABEL } from "@/lib/builder-status";
 
 import {
   ActiveFilterSummary,
@@ -20,7 +21,6 @@ import { StatsBanner } from "./stats-banner";
 import { DiscoverToolbar } from "./discover-toolbar";
 import {
   FilterRail,
-  formatLabel,
   hasActiveFilters,
   type FilterSectionConfig,
   type FilterValue,
@@ -235,6 +235,7 @@ export function BuildersView() {
         icon: Activity01Icon,
         kind: "enum",
         items: facets.statuses,
+        labels: STATUS_LABEL,
       },
     ];
   }, [facets]);
@@ -257,7 +258,7 @@ export function BuildersView() {
       chips.push({
         group: "status",
         value: status,
-        label: formatLabel(status),
+        label: builderStatusLabel(status),
       });
     }
     return chips;

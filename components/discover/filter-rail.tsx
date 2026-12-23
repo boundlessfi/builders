@@ -62,6 +62,12 @@ export interface FilterSectionConfig {
   selection: 'single' | 'multi';
   defaultOpen?: boolean;
   items: FacetCount[] | string[];
+  /**
+   * Optional label overrides for `enum` kind sections. When a raw value has an
+   * entry here, that text is shown instead of the `formatLabel` fallback. The
+   * raw value is still what gets written to the URL and sent to the API.
+   */
+  labels?: Record<string, string>;
 }
 
 interface SectionRow {
@@ -239,11 +245,10 @@ function sectionRows(
   section: FilterSectionConfig
 ): SectionRow[] {
   if (section.kind === 'enum') {
-    return (section.items as string[]).map(item => ({
-      value: item,
-      name: formatLabel(item),
-      label: formatLabel(item),
-    }));
+    return (section.items as string[]).map(item => {
+      const display = section.labels?.[item] ?? formatLabel(item);
+      return { value: item, name: display, label: display };
+    });
   }
   return (section.items as FacetCount[]).map(item => ({
     value: item.value,
