@@ -27,6 +27,9 @@
  */
 
 import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 // ---------------------------------------------------------------------------
 // Config
@@ -52,13 +55,35 @@ const HTML_ROUTES = ['/', '/about', '/builders'];
 /** Plain-text / XML routes that must return HTTP 200. */
 const STATUS_ROUTES = ['/robots.txt', '/sitemap.xml'];
 
-/** Regex patterns that must match somewhere in the raw HTML of each route. */
-const REQUIRED_PATTERNS = {
-  'og:image': /<meta[^>]+property=["']og:image["'][^>]*>/i,
-  'twitter:card': /<meta[^>]+name=["']twitter:card["'][^>]*>/i,
-  canonical: /<link[^>]+rel=["']canonical["'][^>]*>/i,
-  description: /<meta[^>]+name=["']description["'][^>]*>/i,
+/** Attribute extractors for validating non-empty SEO tag values. */
+const ATTRIBUTE_PATTERNS = {
+  content: /(?:^|\s)content\s*=\s*(?:"([^"]*)"|'([^']*)')/i,
+  href: /(?:^|\s)href\s*=\s*(?:"([^"]*)"|'([^']*)')/i,
 };
+
+/** Required HTML SEO signals and the non-empty attribute each must carry. */
+export const REQUIRED_SEO_CHECKS = [
+  {
+    label: 'og:image',
+    tagPattern: /<meta(?=\s)[^>]*\sproperty=["']og:image["'][^>]*>/gi,
+    attribute: /** @type {const} */ ('content'),
+  },
+  {
+    label: 'twitter:card',
+    tagPattern: /<meta(?=\s)[^>]*\sname=["']twitter:card["'][^>]*>/gi,
+    attribute: /** @type {const} */ ('content'),
+  },
+  {
+    label: 'canonical',
+    tagPattern: /<link(?=\s)[^>]*\srel=["']canonical["'][^>]*>/gi,
+    attribute: /** @type {const} */ ('href'),
+  },
+  {
+    label: 'description',
+    tagPattern: /<meta(?=\s)[^>]*\sname=["']description["'][^>]*>/gi,
+    attribute: /** @type {const} */ ('content'),
+  },
+];
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -168,28 +193,65 @@ async function finish(code) {
   process.exit(code);
 }
 
-for (const sig of ['SIGINT', 'SIGTERM']) {
-  process.on(sig, () => {
-    finish(130);
-  });
-}
-
 // ---------------------------------------------------------------------------
 // Check routines
 // ---------------------------------------------------------------------------
 
 /**
- * Fetch an HTML route and assert each required SEO pattern is present.
+ * Return true if an HTML tag carries a non-empty, non-whitespace value for the
+ * given attribute (`content` or `href`).
+ *
+ * @param {string} tag
+ * @param {'content' | 'href'} attribute
+ * @returns {boolean}
+ */
+function hasNonEmptyAttribute(tag, attribute) {
+  const match = ATTRIBUTE_PATTERNS[attribute].exec(tag);
+  if (!match) return false;
+  const value = match[1] ?? match[2] ?? '';
+  return value.trim().length > 0;
+}
+
+/**
+ * Validate raw HTML for all required SEO tags and verify their target
+ * attributes (`content` or `href`) are present and non-empty.
  * Returns an array of failure strings (empty = pass).
+ *
+ * @param {string} html
+ * @returns {string[]}
+ */
+export function validateHtmlSeo(html) {
+  const failures = [];
+
+  for (const { label, tagPattern, attribute } of REQUIRED_SEO_CHECKS) {
+    const matches = Array.from(html.matchAll(tagPattern), (m) => m[0]);
+    if (matches.length === 0) {
+      failures.push(`missing ${label}`);
+      continue;
+    }
+
+    if (!matches.every((tag) => hasNonEmptyAttribute(tag, attribute))) {
+      failures.push(`empty or missing ${attribute} on ${label}`);
+    }
+  }
+
+  return failures;
+}
+
+/**
+ * Fetch an HTML route and assert each required SEO tag is present with a
+ * non-empty `content` or `href` attribute.
+ * Returns an array of failure strings (empty = pass).
+ *
+ * @param {string} route
+ * @returns {Promise<string[]>}
  */
 async function checkHtmlRoute(route) {
   try {
     const res = await fetchText(`${ORIGIN}${route}`);
     if (!res.ok) return [`HTTP ${res.status}`];
 
-    return Object.entries(REQUIRED_PATTERNS)
-      .filter(([, pattern]) => !pattern.test(res.body))
-      .map(([label]) => `missing ${label}`);
+    return validateHtmlSeo(res.body);
   } catch (err) {
     return [`fetch failed: ${err.message}`];
   }
@@ -212,7 +274,28 @@ async function checkStatusRoute(route) {
 // Main
 // ---------------------------------------------------------------------------
 
+/** Return true when invoked directly via `node scripts/seo-check.mjs`. */
+function isDirectExecution() {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    const resolvedEntry = fs.realpathSync(path.resolve(entry));
+    const resolvedSelf = fs.realpathSync(fileURLToPath(import.meta.url));
+    return process.platform === 'win32'
+      ? resolvedEntry.toLowerCase() === resolvedSelf.toLowerCase()
+      : resolvedEntry === resolvedSelf;
+  } catch {
+    return false;
+  }
+}
+
 async function main() {
+  for (const sig of ['SIGINT', 'SIGTERM']) {
+    process.on(sig, () => {
+      finish(130);
+    });
+  }
+
   log('');
   log(bold('SEO check'));
   log(dim(`Target: ${ORIGIN}`));
@@ -280,7 +363,9 @@ async function main() {
   await finish(0);
 }
 
-main().catch(async (err) => {
-  process.stderr.write(red(`${err.message}\n`));
-  await finish(1);
-});
+if (isDirectExecution()) {
+  main().catch(async (err) => {
+    process.stderr.write(red(`${err.message}\n`));
+    await finish(1);
+  });
+}
