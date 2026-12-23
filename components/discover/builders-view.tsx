@@ -8,6 +8,7 @@ import { BuilderCardSkeleton } from "@/components/cards/builder-card-skeleton";
 import { Activity01Icon, CodeIcon, GlobeIcon } from "@/components/icons";
 import { HowToGetListedDialog } from "@/components/discover/how-to-get-listed-dialog";
 import { Section } from "@/components/marketing/section";
+import { Skeleton } from "@/components/ui/skeleton";
 import { showQueryError } from "@/lib/query-error";
 
 import {
@@ -41,6 +42,9 @@ import {
 } from "./use-builders";
 
 const SEARCH_DEBOUNCE_MS = 300;
+const BANNER_TITLE = 'Discover the people building what is next';
+const BANNER_HELP = 'Builders appear here once their profile is complete and they have shipped work on Boundless.';
+const BANNER_HELP_LINK = 'How to get listed';
 
 function buildQuery(
   search: string,
@@ -296,11 +300,11 @@ export function BuildersView() {
       innerClassName="flex flex-col gap-8"
     >
       <StatsBanner
-        title="Discover the people building what is next"
+        title={BANNER_TITLE}
         subtitle="Meet the builders making an impact across the Boundless ecosystem."
         subtitleWithLink={{
-          text: "Builders appear here once their profile is complete and they have shipped work on Boundless.",
-          linkText: "How to get listed",
+          text: BANNER_HELP,
+          linkText: BANNER_HELP_LINK,
           onLinkClick: () => setHelpDialogOpen(true),
         }}
       />
@@ -390,25 +394,49 @@ export function BuildersView() {
   );
 }
 
-/**
- * Prerendered stand-in for the view. `useSearchParams` opts everything below
- * its Suspense boundary out of prerendering, so without this the static HTML
- * for `/builders` is empty between the header and the footer.
+/** Initial route and Suspense fallback. Keep the same page geometry as the
+ * directory, including its desktop rail and mobile toolbar. The live view
+ * continues to use keepPreviousData for filter, sort and pagination changes.
  */
 export function BuildersViewFallback() {
   return (
     <Section
-      className="pt-4 pb-16 lg:pt-4 lg:pb-16"
-      innerClassName="flex flex-col gap-8"
+      className='pt-4 pb-16 lg:pt-4 lg:pb-16'
+      innerClassName='flex flex-col gap-8'
     >
       <StatsBanner
-        title="Discover the people building what is next"
-        subtitle="Meet the builders making an impact across the Boundless ecosystem."
+        title={BANNER_TITLE}
+        subtitle='Meet the builders making an impact across the Boundless ecosystem.'
+        subtitleWithLink={{
+          text: BANNER_HELP,
+          linkText: BANNER_HELP_LINK,
+        }}
       />
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {Array.from({ length: BUILDERS_PAGE_SIZE }, (_, index) => (
-          <BuilderCardSkeleton key={index} showStats={false} />
-        ))}
+      <p role='status' className='sr-only'>Loading builders</p>
+      <div aria-hidden='true' className='flex items-center gap-3'>
+        <Skeleton className='hidden h-10 w-32 shrink-0 rounded-full lg:block' />
+        <Skeleton className='h-[42px] min-w-0 flex-1 rounded-full' />
+        <Skeleton className='size-10 shrink-0 rounded-full lg:hidden' />
+        <Skeleton className='h-10 w-28 shrink-0 rounded-full' />
+      </div>
+      <div aria-hidden='true' className='flex items-start gap-6'>
+        <div className='hidden w-[260px] shrink-0 lg:block'>
+          <div className='flex flex-col gap-3 py-4'>
+            {Array.from({ length: 4 }, (_, index) => (
+              <Skeleton key={index} className='h-4 w-full' />
+            ))}
+          </div>
+        </div>
+        <div className='flex min-w-0 flex-1 flex-col gap-4'>
+          <div className='flex h-5 items-center'>
+            <Skeleton className='h-4 w-20 shrink-0' />
+          </div>
+          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4'>
+            {Array.from({ length: BUILDERS_PAGE_SIZE }, (_, index) => (
+              <BuilderCardSkeleton key={index} showStats={false} />
+            ))}
+          </div>
+        </div>
       </div>
     </Section>
   );

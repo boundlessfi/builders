@@ -18,7 +18,7 @@ export interface StatsBannerProps {
   subtitleWithLink?: {
     text: string;
     linkText: string;
-    onLinkClick: () => void;
+    onLinkClick?: () => void;
   };
 }
 
@@ -66,6 +66,7 @@ export function StatsBanner({
               <button
                 type="button"
                 onClick={subtitleWithLink.onLinkClick}
+                disabled={!subtitleWithLink.onLinkClick}
                 className="text-primary-500 hover:text-primary-400 underline transition-colors focus-visible:ring-2 focus-visible:ring-primary-500/50 focus-visible:outline-none"
               >
                 {subtitleWithLink.linkText}
