@@ -73,6 +73,7 @@ vi.mock('@/components/discover/use-builders', () => ({
 
 import AboutPage from '@/app/about/page';
 import BuildersPage from '@/app/builders/page';
+import BuildersLoading from '@/app/builders/loading';
 import ErrorPage from '@/app/error';
 import RootLayout from '@/app/layout';
 import NotFound from '@/app/not-found';
@@ -139,6 +140,9 @@ describe('Skip link and main landmarks', () => {
       await BuildersPage({ searchParams: Promise.resolve({}) })
     );
     assertSingleMainLandmark(buildersHtml, { expectHeaderAndFooter: true });
+
+    const loadingHtml = renderToStaticMarkup(<BuildersLoading />);
+    assertSingleMainLandmark(loadingHtml, { expectHeaderAndFooter: true });
 
     const notFoundHtml = renderToStaticMarkup(<NotFound />);
     assertSingleMainLandmark(notFoundHtml, { expectHeaderAndFooter: true });
