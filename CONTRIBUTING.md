@@ -48,7 +48,6 @@ Requires Node `>=20.19`.
 
 ```bash
 npm install
-cp .env.example .env.local
 npm run dev
 ```
 
@@ -61,7 +60,6 @@ edit.
 | `npm run build` | Production build (also runs the TypeScript check) |
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
-| `npx tsc --noEmit` | Check TypeScript |
 | `npm run test` | Run unit tests (single run) |
 | `npm run test:watch` | Run unit tests in watch mode |
 
@@ -90,127 +88,74 @@ often, that is a sign a token or component is missing. Raise it.
 
 ## Reuse components before building new ones
 
-Check the [component inventory](#component-inventory) before you build new UI.
+Before you build any UI, search [`components/`](./components). The order to work
+in:
 
-1. Check [`components/ui`](./components/ui) for controls such as buttons,
-   dialogs, and radio groups.
-2. Check [`components/cards`](./components/cards) for builder and project cards.
-3. Check [`components/marketing`](./components/marketing) for reusable sections
-   and [`components/layout`](./components/layout) for the header and footer.
-4. If a component is missing, try porting it from boundless-platform. Keep its
-   styles and pass data through props where possible.
+1. **Is there a primitive for it?** Look in
+   [`components/ui`](./components/ui) (buttons, inputs, dialogs, cards, tabs,
+   and so on). Compose it with props and `className`.
+2. **Is there a section or layout piece?** Look in
+   [`components/marketing`](./components/marketing) (hero background, sections,
+   CTAs, FAQ) and [`components/layout`](./components/layout) (header, footer).
+3. **Is there a card?** Look in [`components/cards`](./components/cards).
+4. **Still missing?** Port it from boundless-platform, keeping its structure and
+   styles, then adapt it to this app (usually by decoupling it from data
+   fetching so it takes plain props). Only build from scratch as a last resort,
+   and match the design system when you do.
 
-Customize primitives with their props and `className`. For example, `Button`
-supports `intent`, `appearance`, `size`, and `shape`.
+Customize primitives through their variants and `className`, not by copying and
+editing. For example, the `Button` composes `intent` x `appearance` x `size` x
+`shape`:
 
 ```tsx
 import { Button } from '@/components/ui/button';
 
-export function ButtonExamples() {
-  return (
-    <>
-      <Button>Primary</Button>
-      <Button intent='secondary' appearance='outline' size='small'>
-        Secondary
-      </Button>
-      <Button intent='destructive'>Delete</Button>
-    </>
-  );
-}
+<Button>Primary</Button>
+<Button intent='secondary' appearance='outline' size='small'>Secondary</Button>
+<Button intent='destructive'>Delete</Button>
 ```
 
 ## Component inventory
 
-### [`components/ui`](./components/ui)
+A quick map of what already exists so you can reuse it.
 
-- [`avatar.tsx`](./components/ui/avatar.tsx)
-- [`button.tsx`](./components/ui/button.tsx)
-- [`checkbox.tsx`](./components/ui/checkbox.tsx)
-- [`count-up.tsx`](./components/ui/count-up.tsx)
-- [`dialog.tsx`](./components/ui/dialog.tsx)
-- [`dropdown-menu.tsx`](./components/ui/dropdown-menu.tsx)
-- [`pagination.tsx`](./components/ui/pagination.tsx)
-- [`radio-group.tsx`](./components/ui/radio-group.tsx)
-- [`skeleton.tsx`](./components/ui/skeleton.tsx)
-- [`stats-bar.tsx`](./components/ui/stats-bar.tsx)
+### `components/ui` (design-system primitives)
 
-### [`components/cards`](./components/cards)
+`button`, `card`, `input`, `textarea`, `label`, `checkbox`, `select`, `dialog`,
+`popover`, `dropdown-menu`, `hover-card`, `command`, `tabs`, `avatar`,
+`avatar-group`, `pagination`, `skeleton`, `sonner` (toasts), `form`,
+`country-select`, `image-cropper`, `option-card`, `snapshot-card`, `entity-row`,
+`glow-banner`, `stats-bar`, `token-amount`, `success-dialog` (the reusable
+success modal), `sparks-icon`.
 
-- [`builder-card.tsx`](./components/cards/builder-card.tsx)
-- [`builder-card-skeleton.tsx`](./components/cards/builder-card-skeleton.tsx)
-- [`opportunity-card.tsx`](./components/cards/opportunity-card.tsx)
-- [`opportunity-card-skeleton.tsx`](./components/cards/opportunity-card-skeleton.tsx)
-- [`types.ts`](./components/cards/types.ts) defines the card data types.
+### `components/layout` (site chrome)
 
-### [`components/layout`](./components/layout)
+`site-header` (nav), `site-footer` + `footer-glow`, `pill-button`,
+`boundless-logo` (`BoundlessLogo` lockup and `BoundlessMark`), `brand-icons`
+(social and GitHub glyphs).
 
-- [`boundless-logo.tsx`](./components/layout/boundless-logo.tsx)
-- [`brand-icons.tsx`](./components/layout/brand-icons.tsx)
-- [`footer-glow.tsx`](./components/layout/footer-glow.tsx)
-- [`pill-button.tsx`](./components/layout/pill-button.tsx)
-- [`site-footer.tsx`](./components/layout/site-footer.tsx)
-- [`site-header.tsx`](./components/layout/site-header.tsx)
+### `components/marketing` (reusable sections and backgrounds)
 
-### [`components/marketing`](./components/marketing)
+`hero-background` (the animated hero gradient), `glow`, `section`
+(`Section` / `SectionHeading` / `Eyebrow`), `reveal`, `cta-section`, `cta-pill`,
+`cta-ticker`, `marketing-button`, `partner-logos`, `pillar-card`, `personas`,
+`testimonials`, `four-steps`, `trust-bar`, `faq` + `faq-accordion`,
+`prize-pool`, `funding-paths`, and more.
 
-- [`cta-band.tsx`](./components/marketing/cta-band.tsx)
-- [`feature-list-section.tsx`](./components/marketing/feature-list-section.tsx)
-- [`hero-background.tsx`](./components/marketing/hero-background.tsx)
-- [`hero-section.tsx`](./components/marketing/hero-section.tsx)
-- [`marketing-button.tsx`](./components/marketing/marketing-button.tsx)
-- [`partner-logos.tsx`](./components/marketing/partner-logos.tsx)
-- [`reveal.tsx`](./components/marketing/reveal.tsx)
-- [`section.tsx`](./components/marketing/section.tsx)
+### `components/cards`
 
-### [`components/about`](./components/about)
+`opportunity-card` (the project / opportunity display card) and its skeleton.
+It takes an `OpportunityCardView` prop, so it is fully presentational.
 
-- [`about-hero.tsx`](./components/about/about-hero.tsx)
-- [`what-youll-find.tsx`](./components/about/what-youll-find.tsx)
-- [`why-we-built-this.tsx`](./components/about/why-we-built-this.tsx)
+### `components/icons`
 
-### [`components/discover`](./components/discover)
-
-- [`active-filter-summary.tsx`](./components/discover/active-filter-summary.tsx)
-- [`builders-grid.tsx`](./components/discover/builders-grid.tsx)
-- [`builders-sort-select.tsx`](./components/discover/builders-sort-select.tsx)
-- [`builders-view.tsx`](./components/discover/builders-view.tsx)
-- [`discover-toolbar.tsx`](./components/discover/discover-toolbar.tsx)
-- [`filter-rail.tsx`](./components/discover/filter-rail.tsx)
-- [`filter-sheet.tsx`](./components/discover/filter-sheet.tsx)
-- [`how-to-get-listed-dialog.tsx`](./components/discover/how-to-get-listed-dialog.tsx)
-- [`stats-banner.tsx`](./components/discover/stats-banner.tsx)
-
-See [`use-builders.ts`](./components/discover/use-builders.ts) for queries and
-filters, and [`to-builder-directory-card.ts`](./components/discover/to-builder-directory-card.ts)
-for card data.
-
-### [`components/landing`](./components/landing)
-
-- [`featured-projects.tsx`](./components/landing/featured-projects.tsx)
-- [`stats-strip.tsx`](./components/landing/stats-strip.tsx)
-- [`top-builders.tsx`](./components/landing/top-builders.tsx)
-- [`want-to-build.tsx`](./components/landing/want-to-build.tsx)
-
-Import these sections from [`components/landing/index.ts`](./components/landing/index.ts).
-See [`landing-queries.ts`](./components/landing/landing-queries.ts) for queries,
-and [`to-builder-card.ts`](./components/landing/to-builder-card.ts) and
-[`to-project-card.ts`](./components/landing/to-project-card.ts) for card data.
-
-### [`components/seo`](./components/seo)
-
-- [`json-ld.tsx`](./components/seo/json-ld.tsx) renders structured data.
-
-### [`components/icons`](./components/icons)
-
-The icons come in Linear and Bold styles. They use `currentColor`, and you can
-size them with Tailwind. See the [icon guide](./components/icons/README.md).
+The full design-system icon library, ~410 icons in Linear and Bold styles. Same
+ergonomics as lucide: color from `currentColor`, size from Tailwind.
 
 ```tsx
-import { BellIcon } from '@/components/icons';
+import { BellIcon, BellBoldIcon } from '@/components/icons';
 
-export function NotificationIcon() {
-  return <BellIcon className='size-5 text-foreground/80' aria-hidden />;
-}
+<BellIcon className='size-5 text-foreground/80' aria-hidden />
 ```
 
 ## Patterns and conventions
@@ -229,7 +174,7 @@ export function NotificationIcon() {
   data themselves.
 - **API types come from the snapshot.** Type every API call with the generated
   DTOs through `Schemas` in [`lib/api/types.ts`](./lib/api/types.ts), for
-  example `apiFetch<Schemas['PublicProjectListDto']>('/projects/featured')`. Do not
+  example `apiFetch<Schemas['PublicProjectListDto']>('/projects')`. Do not
   hand-write an interface that mirrors an API response. The types are generated
   from [`openapi.snapshot.json`](./openapi.snapshot.json), which holds only the
   public routes this app calls. Maintainers update it when the API changes; if
@@ -265,7 +210,6 @@ Before you open a PR, confirm:
       off-system spacing).
 - [ ] The change is display-only (no creation or upload flows).
 - [ ] `npm run lint` passes.
-- [ ] `npx tsc --noEmit` passes.
 - [ ] `npm run test` passes.
 - [ ] `npm run build` passes (this also type-checks).
 - [ ] I attached a screenshot for any visual change.
@@ -285,14 +229,15 @@ project (`next` in `package.json`).
       function) built with `buildPageMetadata` from `lib/seo/metadata.ts`.
       Do not hand-write `<meta>` or `<link>` tags.
 - [ ] The new route is added to `lib/seo/routes.ts` so the sitemap picks it up.
+- [ ] Set `lastModified` (`YYYY-MM-DD`) in `lib/seo/routes.ts` for routes with static content and update it when their content changes; leave it out for dynamic listings.
 - [ ] If the page has a distinct topic (not just a sub-list of an existing
       page), add an `opengraph-image.tsx` in the route folder using the shared
       OG image template.
 - [ ] If a structured-data schema type applies (e.g. `WebPage`, `ProfilePage`,
       `ItemList`), add the corresponding JSON-LD in the route file.
 - [ ] Run `npm run build`, then `npm run seo:check`, and confirm it exits with
-      code 0. The script starts the production server, fetches `/`, `/about`,
-      and `/builders`, and checks that `og:image`, `twitter:card`,
+      code 0. The script starts the production build, fetches the four core
+      routes, and validates that `og:image`, `twitter:card`,
       `link rel="canonical"`, and `description` are all present. It also
       checks that `/robots.txt` and `/sitemap.xml` return 200. If port 3000
       is busy, set `SEO_CHECK_PORT` to a free port.
