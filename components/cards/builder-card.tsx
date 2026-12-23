@@ -4,19 +4,13 @@ import type { ReactNode } from 'react';
 
 import { Avatar } from '@/components/ui/avatar';
 import { deriveInitials } from '@/lib/initials';
+import { STATUS_LABEL } from '@/lib/builder-status';
 import { cn } from '@/lib/utils';
 
 import type { BuilderCardStatus, BuilderCardView } from './types';
 
 const skillClassName =
   'rounded-[12px] bg-[rgba(234,253,247,0.08)] px-2 py-0.5 text-xs font-medium text-primary-700';
-
-const STATUS_LABEL: Record<BuilderCardStatus, string> = {
-  AVAILABLE: 'Available',
-  OPEN_TO_WORK: 'Open to work',
-  BUSY: 'Busy',
-  UNAVAILABLE: 'Unavailable',
-};
 
 const STATUS_COLOR: Record<BuilderCardStatus, string> = {
   AVAILABLE: 'text-success-500',
