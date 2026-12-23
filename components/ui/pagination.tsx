@@ -25,7 +25,7 @@ interface PaginationProps {
 }
 
 /** Build a page list with single-gap ellipsis around the current page. */
-function pageList(page: number, pageCount: number): (number | 'gap')[] {
+export function pageList(page: number, pageCount: number): (number | 'gap')[] {
   if (pageCount <= 7) {
     return Array.from({ length: pageCount }, (_, i) => i + 1);
   }
